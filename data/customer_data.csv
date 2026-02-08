@@ -1,0 +1,21 @@
+Name,Age,Email,City,Purchase_Amount,Signup_Date
+John Doe,25,john@example.com,New York,150.50,2022-03-15
+Jane Smith,30,jane@example.com,Los Angeles,200.00,2022-04-20
+Bob Johnson,,bob@example.com,Chicago,75.25,2022-05-10
+Alice Brown,28,alice@example.com,Houston,300.00,
+Charlie Wilson,35,charlie@example.com,Phoenix,125.75,2022-07-05
+Diana Lee,22,diana@example.com,Philadelphia,180.00,2022-08-12
+Eve Davis,40,,Seattle,250.50,2022-09-18
+Frank Miller,33,frank@example.com,Denver,90.00,2022-10-25
+Grace Taylor,27,grace@example.com,Miami,175.25,2022-11-30
+Henry Anderson,45,henry@example.com,Boston,400.00,2022-12-15
+Ivy Thomas,29,ivy@example.com,Austin,220.00,2023-01-20
+Jack Jackson,38,jack@example.com,San Francisco,160.50,2023-02-28
+Kelly White,26,kelly@example.com,Nashville,135.75,2023-03-10
+Liam Harris,31,liam@example.com,Portland,195.00,2023-04-05
+Mia Martin,24,mia@example.com,Oklahoma City,110.25,2023-05-12
+Noah Garcia,36,noah@example.com,Omaha,280.00,2023-06-18
+Olivia Martinez,32,olivia@example.com,Colorado Springs,145.50,2023-07-25
+Parker Robinson,29,parker@example.com,Raleigh,170.00,2023-08-30
+Quinn Clark,34,quinn@example.com,Milwaukee,225.75,2023-09-14
+Riley Lewis,28,riley@example.com,Tucson,190.25,2023-10-22

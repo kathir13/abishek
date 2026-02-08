@@ -30,6 +30,7 @@ def clean_dataset(df):
     
     # Get numeric columns
     numeric_cols = cleaned_df.select_dtypes(include=['float64', 'int64']).columns
+    non_numeric_cols = cleaned_df.columns.difference(numeric_cols)
     
     # 1. Handle missing values with KNN Imputer
     if st.checkbox("Handle Missing Values (KNN Imputer)"):
@@ -38,6 +39,13 @@ def clean_dataset(df):
         if len(numeric_cols) > 0:
             cleaned_df[numeric_cols] = imputer.fit_transform(cleaned_df[numeric_cols])
             st.success("Missing values handled using KNN Imputer")
+        # Fill non-numeric missing values with most frequent value per column
+        if len(non_numeric_cols) > 0:
+            for col in non_numeric_cols:
+                if cleaned_df[col].isna().any():
+                    mode_value = cleaned_df[col].mode(dropna=True)
+                    fill_value = mode_value.iloc[0] if not mode_value.empty else "Unknown"
+                    cleaned_df[col] = cleaned_df[col].fillna(fill_value)
     
     # 2. Detect and remove outliers
     if st.checkbox("Remove Outliers (Isolation Forest)"):

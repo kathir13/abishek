@@ -3,6 +3,8 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 import os
+import time
+import random
 from dotenv import load_dotenv
 
 class GeminiAnalyzer:
@@ -21,6 +23,53 @@ class GeminiAnalyzer:
             raise ValueError("GOOGLE_API_KEY not found in environment variables or Streamlit secrets")
         
         self.client = genai.Client(api_key=api_key)
+        self.model = self._select_model()
+
+    def _select_model(self):
+        """Select a working Gemini model for the current API/version."""
+        env_model = os.getenv("GEMINI_MODEL")
+        if env_model:
+            return env_model
+
+        preferred_models = [
+            "gemini-3-flash-preview",
+        ]
+
+        try:
+            available = []
+            for model in self.client.models.list():
+                name = getattr(model, "name", None) or getattr(model, "id", None)
+                if name:
+                    available.append(name)
+
+            for candidate in preferred_models:
+                if candidate in available:
+                    return candidate
+                if f"models/{candidate}" in available:
+                    return f"models/{candidate}"
+        except Exception:
+            pass
+
+        return "gemini-3-flash-preview"
+
+    def _generate_with_retry(self, prompt, max_retries=3):
+        """Generate content with retry/backoff for transient errors like 503."""
+        last_error = None
+        for attempt in range(max_retries):
+            try:
+                return self.client.models.generate_content(
+                    model=self.model,
+                    contents=prompt
+                )
+            except Exception as e:
+                last_error = e
+                message = str(e)
+                if "503" in message or "UNAVAILABLE" in message or "overloaded" in message.lower():
+                    sleep_seconds = (2 ** attempt) + random.uniform(0, 0.5)
+                    time.sleep(sleep_seconds)
+                    continue
+                raise
+        raise last_error
 
     def _get_df_info(self):
         """Get basic dataset information for context"""
@@ -151,10 +200,7 @@ class GeminiAnalyzer:
             5. Note if any data is missing or incomplete
             """
             
-            response = self.client.models.generate_content(
-                model="gemini-pro",
-                contents=prompt
-            )
+            response = self._generate_with_retry(prompt)
             
             # Return only the AI response without the data summary
             return response.text
@@ -187,10 +233,7 @@ class GeminiAnalyzer:
                 3. Any potential limitations or considerations
                 """
             
-            response = self.client.models.generate_content(
-                model="gemini-pro",
-                contents=prompt
-            )
+            response = self._generate_with_retry(prompt)
             return response.text
             
         except Exception as e:
